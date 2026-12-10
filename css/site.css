@@ -465,6 +465,12 @@
   border-color: var(--gray-500);
   color: var(--white);
 }
+/* Crédito GBA: canto inferior direito do rodapé */
+.footer__credit {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--s4);
+}
 @media (min-width: 768px) {
   .footer__grid {
     grid-template-columns: repeat(3, 1fr);
