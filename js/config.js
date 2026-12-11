@@ -28,19 +28,18 @@ export const CONFIG = Object.freeze({
   services: [
     { id: 'corte', name: 'Corte', duration: 30, description: 'Máquina e tesoura, com acabamento na navalha.' },
     { id: 'barba', name: 'Barba', duration: 25, description: 'Barba aparada e contornada na navalha.' },
-    { id: 'corte-barba', name: 'Corte + Barba', duration: 50, description: 'Corte e barba no mesmo horário.' },
-    { id: 'degrade', name: 'Degradê', duration: 40, description: 'Degradê na máquina, do zero até a altura que você pedir.' },
-    { id: 'pezinho', name: 'Pezinho', duration: 10, description: 'Acerto da nuca e das costeletas entre um corte e outro.' },
     { id: 'sobrancelha', name: 'Sobrancelha', duration: 10, description: 'Limpeza da sobrancelha na navalha.' },
   ],
 
   // photo: foto do card da Equipe; avatar: rosto quadrado (agendamento e painel). Caminhos relativos à raiz do site.
+  // whatsapp: número REAL do barbeiro, só dígitos com DDI (ex.: '5521999999999'). Recebe o aviso de cada
+  // agendamento feito pelo site. Vazio = o WhatsApp abre sem destinatário e o cliente escolhe o contato.
   // Fotos ilustrativas (ver assets/img/CREDITS.md).
   barbers: [
     // Fotos recortadas (fundo transparente), mesma escala e cortadas na linha da cintura: 600×740.
-    { id: 'caio', name: 'Caio', specialty: 'Cacheados e crespos', photo: 'assets/img/barbeiro-caio.webp', avatar: 'assets/img/barbeiro-caio-rosto.webp', photoAlt: 'Caio, barbeiro de cabelo cacheado, de avental preto, segurando máquina e tesoura' },
-    { id: 'marcao', name: 'Marcão', specialty: 'Barba e navalha', photo: 'assets/img/barbeiro-marcao.webp', avatar: 'assets/img/barbeiro-marcao-rosto.webp', photoAlt: 'Marcão, barbeiro de barba cheia, de avental preto, segurando máquina e tesoura' },
-    { id: 'vini', name: 'Vini', specialty: 'Degradê e acabamento', photo: 'assets/img/barbeiro-vini.webp', avatar: 'assets/img/barbeiro-vini-rosto.webp', photoAlt: 'Vini, barbeiro sorrindo, de avental preto, segurando tesoura e pente' },
+    { id: 'caio', name: 'Caio', specialty: 'Cacheados e crespos', photo: 'assets/img/barbeiro-caio.webp', avatar: 'assets/img/barbeiro-caio-rosto.webp', whatsapp: '', photoAlt: 'Caio, barbeiro de cabelo cacheado, de avental preto, segurando máquina e tesoura' },
+    { id: 'marcao', name: 'Marcão', specialty: 'Barba e navalha', photo: 'assets/img/barbeiro-marcao.webp', avatar: 'assets/img/barbeiro-marcao-rosto.webp', whatsapp: '', photoAlt: 'Marcão, barbeiro de barba cheia, de avental preto, segurando máquina e tesoura' },
+    { id: 'vini', name: 'Vini', specialty: 'Degradê e acabamento', photo: 'assets/img/barbeiro-vini.webp', avatar: 'assets/img/barbeiro-vini-rosto.webp', whatsapp: '', photoAlt: 'Vini, barbeiro sorrindo, de avental preto, segurando tesoura e pente' },
   ],
 
   // Decisão do dono do projeto: sem preço nas telas do cliente.
@@ -58,7 +57,7 @@ export const CONFIG = Object.freeze({
   },
 
   demo: {
-    schemaVersion: 2,
+    schemaVersion: 3, // suba ao mudar serviços ou o formato salvo: força o cenário novo
     virtualTime: '09:30', // "agora" simulado sobre o dia da demo
     horizonDays: 7, // dias abertos mostrados à frente (contando hoje)
     absentDays: 30, // mais que isso sem vir = cliente sumido

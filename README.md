@@ -2,8 +2,8 @@
 
 Demonstração B2B para donos de barbearia de bairro (RJ e SP). Pensada para abrir pelo link do WhatsApp, no celular. A barbearia da demo é fictícia: **Cadeira Um**, Méier, Rio de Janeiro.
 
-- **Site do cliente** (`/`): a logo da barbearia no topo (espaço "Sua logo" na demo), o botão "Agendar meu horário" e os próximos horários livres logo no topo; depois serviços (sem preço), equipe com foto de cada profissional, "Todo tipo de cabelo" (liso, cacheado, crespo), depoimentos de exemplo e endereço. Agendamento em 3 passos com reconhecimento do cliente pelo WhatsApp.
-- **Painel do barbeiro** (`/painel/`): nesta demo (a que vai pelo WhatsApp) o botão **"Ver site do cliente / Painel"** aparece no topo do site, para o barbeiro alternar entre as telas. **Na versão final, ponha `demo.showPanelLink: false` no `js/config.js`**: o site deixa de mostrar o painel e o barbeiro entra digitando `/painel/` (salve nos favoritos do celular). PIN da demo **1234** (ou "Entrar na demo (1 clique)"), resumo do dia, **agenda em tabela** (linhas = horários, colunas = barbeiros com foto), encaixe, concluir/falta/cancelar, clientes sumidos, aniversariantes, simulação didática e configurações.
+- **Site do cliente** (`/`): a logo da barbearia no topo (espaço "Sua logo" na demo), o botão "Agendar meu horário" e os próximos horários livres logo no topo; depois serviços (sem preço), equipe com foto de cada profissional, "Modelos de corte" (liso, cacheado, crespo), depoimentos de exemplo e endereço. Serviços: Corte, Barba e Sobrancelha. Agendamento em 3 passos: o WhatsApp do cliente é obrigatório no passo 1 (e reconhece quem já cortou); ao confirmar, abre o WhatsApp com o aviso pronto para o barbeiro.
+- **Painel do barbeiro** (`/painel/`): nesta demo (a que vai pelo WhatsApp) o botão **"Ver site do cliente / Painel"** aparece no topo do site, para o barbeiro alternar entre as telas. **Na versão final, ponha `demo.showPanelLink: false` no `js/config.js`**: o site deixa de mostrar o painel e o barbeiro entra digitando `/painel/` (salve nos favoritos do celular). PIN da demo **1234** (ou "Entrar na demo (1 clique)"), resumo do dia, **agenda em tabela** (linhas = horários, colunas = barbeiros com foto), encaixe, concluir/falta/cancelar, clientes sumidos e configurações.
 
 ### Visual (v2, "mais simples")
 
@@ -34,16 +34,16 @@ Os testes cobrem: disponibilidade com sobreposição pela duração inteira, "Qu
 
 ### Roteiro para apresentar (2 minutos)
 
-1. No celular, toque em **Agendar meu horário**. No passo 1, toque em "Testar com (21) 99999-0000": aparece "Bem-vindo de volta, João! Seu último serviço foi Degradê com Caio. Quer repetir?".
-2. Toque em **Repetir Degradê**: o serviço vem preenchido, o Caio vem sugerido (dá para trocar) e só aparecem horários em que os 40 minutos cabem inteiros. Continue e confirme.
+1. No celular, toque em **Agendar meu horário**. No passo 1, toque em "Testar com (21) 99999-0000": aparece "Bem-vindo de volta, João! Seu último serviço foi Corte com Caio. Quer repetir?".
+2. Toque em **Repetir Corte**: o serviço vem preenchido, o Caio vem sugerido (dá para trocar) e só aparecem horários em que os 30 minutos cabem inteiros. Continue e toque em **Confirmar agendamento**: o WhatsApp abre com o aviso para o barbeiro (na demo, sem destinatário, porque os barbeiros não têm número cadastrado).
 3. Toque em **Painel** no topo (ou abra `/painel/`) e toque em **Entrar na demo (1 clique)**. O horário aparece na tabela com borda vermelha e a etiqueta **NOVO**.
 4. Toque no atendimento e em **Concluir atendimento**: o resumo do dia muda na hora e o corte entra no histórico do cliente.
-5. Em **Simulação didática**, toque em **Avançar até o próximo cliente sumir**: um cliente entra em **Clientes sumidos**. **Chamar no WhatsApp** abre o WhatsApp com a mensagem pronta e sem destinatário.
+5. Em **Clientes sumidos**, **Chamar no WhatsApp** abre o WhatsApp com a mensagem pronta e sem destinatário.
 6. Na tabela, **+ Encaixar** numa célula livre (horários antes das 09:30 simuladas não aceitam encaixe).
 
 ### Agenda em tabela (painel)
 
-- Linhas de 30 em 30 minutos, uma coluna por barbeiro (foto, nome e quantos marcados). Um atendimento ocupa as linhas da sua duração (degradê de 40 min às 09:30 ocupa 09:30 e 10:00).
+- Linhas de 30 em 30 minutos, uma coluna por barbeiro (foto, nome e quantos marcados). Um atendimento ocupa as linhas da sua duração (barba de 25 min às 10:00 ocupa só a linha das 10:00).
 - A linha "Agora · 09:30 (simulado)" fica marcada em vermelho; o almoço aparece em cinza.
 - Cancelado e falta: nome riscado, etiqueta fora do risco, e a célula continua aceitando encaixe.
 - Filtro "Todos / Caio / Marcão / Vini". No computador abre em "Todos"; no celular abre num barbeiro só (coluna inteira na tela) e a tabela rola de lado com a coluna de horário fixa.
@@ -91,7 +91,7 @@ As fotos ficam em `assets/img/` e os créditos em `assets/img/CREDITS.md`.
 | Arquivo | Uso | Tamanho |
 |---|---|---|
 | `logo.svg` | Topo do site: espaço "Sua logo". Troque pela logo da barbearia (SVG, PNG ou WebP quadrado; se mudar o nome, ajuste o `src` no `index.html`) | quadrada, 400×400 ou maior |
-| `corte-lateral.webp`, `corte-cacheado.webp`, `corte-crespo.webp` | "Todo tipo de cabelo": liso, cacheado e crespo (3, para não poluir) | 600×800 |
+| `corte-lateral.webp`, `corte-cacheado.webp`, `corte-crespo.webp` | "Modelos de corte": liso, cacheado e crespo (3, para não poluir) | 600×800 |
 | `barbeiro-caio.webp`, `barbeiro-marcao.webp`, `barbeiro-vini.webp` | Foto de cada barbeiro no card da Equipe: recorte com fundo transparente, da cintura até acima da cabeça, todos na mesma escala (mesma largura de cabeça) e cortados na linha da cintura. O card mostra a foto inteira (`object-fit: contain`, apoiada na base). Caminho e `alt` em `barbers[].photo` e `photoAlt` no `js/config.js` | 600×740 |
 | `barbeiro-caio-rosto.webp` etc. | Rosto quadrado de cada barbeiro (agendamento e painel), em `barbers[].avatar` | 160×160 |
 
@@ -132,8 +132,8 @@ tests/ node:test, sem dependências
 ## O que é simulado (e está escrito na tela)
 
 - **demoToday e horário simulado**: "Hoje" é o dia real, ou o próximo dia aberto se o real estiver fechado (com aviso no painel). O "agora" é sempre **09:30** sobre esse dia, para a demo funcionar a qualquer hora. O painel mostra "Horário simulado: 09:30" e a linha "Agora · 09:30 (simulado)".
-- **Cenário de exemplo**: agenda do dia (~9 do Caio), um atendido, uma falta e um cancelamento, um aniversariante, 3 clientes sumidos e histórico. Tudo com dias relativos, nunca em dias fechados. Num dia novo, o cenário é recriado.
-- **Simulação didática**: adianta só o relógio da contagem de "dias sem vir". A agenda não muda.
+- **Cenário de exemplo**: agenda do dia (~9 do Caio), um atendido, uma falta e um cancelamento, 3 clientes sumidos e histórico. Tudo com dias relativos, nunca em dias fechados. Num dia novo, o cenário é recriado.
+- **Aviso ao barbeiro**: preencha `whatsapp` de cada barbeiro em `js/config.js` (só dígitos com DDI, ex.: `5521999999999`). Ao confirmar, o cliente envia o aviso do próprio WhatsApp. Sem número, o WhatsApp abre sem destinatário. Não há envio automático: isso exigiria um serviço de WhatsApp oficial com servidor.
 - **Depoimentos e fotos**: rotulados como "Depoimentos ilustrativos de exemplo" e "Fotos ilustrativas".
 
 ## Limites da demo × sistema com backend

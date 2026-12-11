@@ -4,7 +4,7 @@ import { CONFIG, getService, getBarber } from './config.js';
 import { LocalDataStore } from './store.js';
 import { resolveBranding } from './branding.js';
 import { h, icon, mountDemoBanner, toast, setupSync, safeSession, applyBranding, siteBase } from './ui.js';
-import { relativeDayLabel, shortDate, formatPhone, normalizePhone, waShareUrl, minToTime, timeToMin } from './utils.js';
+import { relativeDayLabel, shortDate, formatPhone, normalizePhone, waShareUrl, barberWhatsappUrl, bookingMessage, minToTime, timeToMin } from './utils.js';
 
 const store = new LocalDataStore();
 const branding = resolveBranding({ search: window.location.search, session: safeSession() });
@@ -154,7 +154,17 @@ function goTo(step) {
 }
 
 function primaryAction() {
-  if (state.step === 1) goTo(2);
+  if (state.step === 1) {
+    // WhatsApp obrigatório já na escolha do serviço.
+    if (!normalizePhone(state.lookup)) {
+      state.errors = { lookup: 'Informe seu WhatsApp com DDD para continuar.' };
+      renderStep1();
+      body.querySelector('#lookup')?.focus();
+      return;
+    }
+    state.errors = {};
+    goTo(2);
+  }
   else if (state.step === 2) {
     ensureSelection();
     if (state.time) goTo(3);
@@ -189,9 +199,10 @@ function continueBtn(label = 'Continuar') {
   return h('button', { class: 'btn btn--primary booking__next', type: 'submit' }, label, icon('arrow', 18));
 }
 
-// Passo 1: reconhecimento opcional + serviço + barbeiro
+// Passo 1: WhatsApp (obrigatório, reconhece quem já cortou) + serviço + barbeiro
 function renderStep1() {
   const result = h('div', { class: 'recog__result', 'aria-live': 'polite' });
+  const lookupError = state.errors.lookup ? h('p', { class: 'field-error', id: 'err-lookup', text: state.errors.lookup }) : null;
   const input = h('input', {
     class: 'input',
     id: 'lookup',
@@ -199,9 +210,19 @@ function renderStep1() {
     inputmode: 'tel',
     autocomplete: 'tel',
     placeholder: '(21) 99999-0000',
+    required: true,
+    'aria-required': 'true',
     value: state.lookup,
+    'aria-invalid': state.errors.lookup ? 'true' : null,
+    'aria-describedby': state.errors.lookup ? 'err-lookup' : null,
     oninput: (e) => {
       state.lookup = e.target.value;
+      if (state.errors.lookup && normalizePhone(state.lookup)) {
+        state.errors = {};
+        lookupError?.remove();
+        input.removeAttribute('aria-invalid');
+        input.removeAttribute('aria-describedby');
+      }
       updateRecognition(result);
     },
   });
@@ -218,7 +239,7 @@ function renderStep1() {
   const recog = h(
     'div',
     { class: 'recog' },
-    h('div', { class: 'field' }, h('label', { for: 'lookup', text: 'Já cortou aqui? Informe seu WhatsApp.' }), input, h('small', { text: 'Opcional. Na demo, os dados ficam salvos só neste aparelho.' })),
+    h('div', { class: 'field' }, h('label', { for: 'lookup', text: 'Seu WhatsApp (obrigatório)' }), input, lookupError, h('small', { text: 'Se você já cortou aqui, a gente lembra do seu último corte. Na demo, os dados ficam salvos só neste aparelho.' })),
     sample,
     result,
   );
@@ -436,7 +457,7 @@ function renderStep3() {
   fill(body, 
     h('h3', { class: 'booking__h', tabindex: '-1', text: 'Seus dados' }),
     h('div', { class: 'field' }, h('label', { for: 'bk-name', text: 'Nome' }), nameInput, err('name')),
-    h('div', { class: 'field' }, h('label', { for: 'bk-phone', text: 'WhatsApp' }), phoneInput, err('phone'), h('small', { text: 'Na demo, os dados ficam salvos só neste aparelho. Nenhuma mensagem é enviada.' })),
+    h('div', { class: 'field' }, h('label', { for: 'bk-phone', text: 'WhatsApp' }), phoneInput, err('phone'), h('small', { text: 'Ao confirmar, o WhatsApp abre com o aviso pronto para o barbeiro. É só tocar em enviar.' })),
     h(
       'dl',
       { class: 'summary' },
@@ -476,7 +497,24 @@ function confirmBooking() {
     return;
   }
   state.result = r.appointment;
+  // Abre o WhatsApp do barbeiro ainda dentro do clique em "Confirmar" (senão o navegador bloqueia a janela).
+  window.open(notifyUrl(r.appointment), '_blank', 'noopener');
   goTo('done');
+}
+
+// Link do aviso ao barbeiro que vai atender (no "Qualquer barbeiro", o que o sistema escolheu).
+function notifyUrl(a) {
+  const service = getService(a.serviceId);
+  const text = bookingMessage({
+    shopName: branding.name,
+    barberName: barberName(a.barberId),
+    clientName: a.clientName,
+    phone: formatPhone(a.phone),
+    serviceName: service.name,
+    duration: service.duration,
+    when: `${dayLabel(a.dateKey)} às ${a.time}`,
+  });
+  return barberWhatsappUrl(getBarber(a.barberId)?.whatsapp, text);
 }
 
 function renderDone() {
@@ -490,8 +528,10 @@ function renderDone() {
       h('h3', { class: 'booking__h done__title', tabindex: '-1', text: 'Horário marcado!' }),
       h('p', { class: 'done__line' }, h('strong', { text: `${dayLabel(a.dateKey)} às ${a.time}` })),
       h('p', { class: 'done__line', text: `${service.name} com ${barberName(a.barberId)} · ${service.duration} min` }),
-      h('p', { class: 'note', text: `Pronto, ${firstName(a.clientName)}. Da próxima vez, informe seu WhatsApp no começo e a gente lembra do seu último corte (neste aparelho).` }),
-      h('p', { class: 'note', text: 'Demonstração: nenhuma mensagem foi enviada. Num sistema de produção, a confirmação sairia por um serviço de WhatsApp oficial, que não faz parte desta demo.' }),
+      h('p', { class: 'note-strong', text: `Falta só avisar ${barberName(a.barberId)}: envie a mensagem que abriu no WhatsApp.` }),
+      h('a', { class: 'btn btn--dark done__wa', href: notifyUrl(a), target: '_blank', rel: 'noopener noreferrer' }, icon('whatsapp', 20), `Avisar ${barberName(a.barberId)} no WhatsApp`),
+      getBarber(a.barberId)?.whatsapp ? null : h('p', { class: 'note', text: 'Demonstração: o barbeiro ainda não tem número cadastrado, então o WhatsApp abre sem destinatário.' }),
+      h('p', { class: 'note', text: `Pronto, ${firstName(a.clientName)}. Da próxima vez, a gente lembra do seu último corte pelo seu WhatsApp (neste aparelho).` }),
     ),
   );
   footButtons(h('span'), h('button', { class: 'btn', type: 'button', onclick: () => dialog.close() }, 'Fechar'));

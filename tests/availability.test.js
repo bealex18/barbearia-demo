@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../js/config.js';
 import { availableSlots, checkInterval, computeDemoToday, isOpenDay, openDaysFrom, pickBarber } from '../js/availability.js';
 
+// Serviços longos só para testar o motor: a barbearia tem só Corte, Barba e Sobrancelha.
+const TEST = { ...CONFIG, services: [...CONFIG.services, { id: 'longo40', name: 'Longo 40', duration: 40 }, { id: 'longo50', name: 'Longo 50', duration: 50 }] };
 const DAY = '2026-12-09'; // quarta-feira (aberto)
 const appt = (o) => ({ id: Math.random().toString(36), status: 'marcado', dateKey: DAY, ...o });
 
@@ -35,8 +37,8 @@ test('serviço de 50 min às 09:00 bloqueia 09:00 e 09:30, libera 10:00', () => 
   assert.ok(slots.includes('10:00'));
 });
 
-test('duração integral: degradê (40) não cabe às 11:30 por causa do almoço', () => {
-  const slots = availableSlots({ dateKey: DAY, serviceId: 'degrade', barberId: 'caio' }).map((s) => s.time);
+test('duração integral: serviço de 40 min não cabe às 11:30 por causa do almoço', () => {
+  const slots = availableSlots({ dateKey: DAY, serviceId: 'longo40', config: TEST, barberId: 'caio' }).map((s) => s.time);
   assert.ok(slots.includes('11:00'));
   assert.ok(!slots.includes('11:30'));
   assert.ok(!slots.includes('12:00'));
@@ -45,16 +47,16 @@ test('duração integral: degradê (40) não cabe às 11:30 por causa do almoço
 });
 
 test('duração integral: não passa do fechamento', () => {
-  const slots = availableSlots({ dateKey: DAY, serviceId: 'corte-barba', barberId: 'caio' }).map((s) => s.time);
+  const slots = availableSlots({ dateKey: DAY, serviceId: 'longo50', config: TEST, barberId: 'caio' }).map((s) => s.time);
   assert.ok(slots.includes('19:00'));
   assert.ok(!slots.includes('19:30')); // 19:30 + 50 > 20:00
-  const curto = availableSlots({ dateKey: DAY, serviceId: 'pezinho', barberId: 'caio' }).map((s) => s.time);
+  const curto = availableSlots({ dateKey: DAY, serviceId: 'sobrancelha', barberId: 'caio' }).map((s) => s.time);
   assert.ok(curto.includes('19:30'));
 });
 
 test('serviço novo não pode invadir um agendamento que começa no meio', () => {
   const appointments = [appt({ barberId: 'caio', time: '10:30', duration: 30 })];
-  const slots = availableSlots({ dateKey: DAY, serviceId: 'degrade', barberId: 'caio', appointments }).map((s) => s.time);
+  const slots = availableSlots({ dateKey: DAY, serviceId: 'longo40', config: TEST, barberId: 'caio', appointments }).map((s) => s.time);
   assert.ok(!slots.includes('10:00')); // 10:00–10:40 sobrepõe 10:30
   assert.ok(slots.includes('09:30')); // 09:30–10:10 cabe
 });
@@ -103,7 +105,7 @@ test('Qualquer barbeiro: precisa estar livre durante TODA a duração', () => {
   appointments.push(appt({ barberId: 'vini', time: '09:00', duration: 25 }));
   const chosen = pickBarber({ dateKey: DAY, time: '09:00', duration: 50, appointments });
   assert.equal(chosen, 'marcao');
-  const slots = availableSlots({ dateKey: DAY, serviceId: 'corte-barba', barberId: 'any', appointments });
+  const slots = availableSlots({ dateKey: DAY, serviceId: 'longo50', config: TEST, barberId: 'any', appointments });
   assert.equal(slots.find((s) => s.time === '09:00').barberId, 'marcao');
 });
 

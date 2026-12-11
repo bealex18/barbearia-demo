@@ -58,9 +58,9 @@ test('demoToday em dia fechado: hoje vira terça e relógio é 09:30', () => {
 test('createAppointment revalida disponibilidade e duração', () => {
   const store = mk();
   const day = addDays(store.todayKey, 1);
-  const ok = store.createAppointment({ serviceId: 'corte-barba', barberId: 'marcao', dateKey: day, time: '15:00', clientName: 'Teste', phone: '21977776666' });
+  const ok = store.createAppointment({ serviceId: 'corte', barberId: 'marcao', dateKey: day, time: '15:00', clientName: 'Teste', phone: '21977776666' });
   assert.ok(ok.ok);
-  const clash = store.createAppointment({ serviceId: 'corte', barberId: 'marcao', dateKey: day, time: '15:30', clientName: 'Outro', phone: '21977775555' });
+  const clash = store.createAppointment({ serviceId: 'corte', barberId: 'marcao', dateKey: day, time: '15:00', clientName: 'Outro', phone: '21977775555' });
   assert.equal(clash.ok, false);
   assert.equal(clash.reason, 'ocupado');
   const past = store.createAppointment({ serviceId: 'corte', barberId: 'vini', dateKey: store.todayKey, time: '09:00', clientName: 'Atrasado' });
@@ -100,7 +100,7 @@ test('KPIs reagem a criar, concluir, faltar e cancelar', () => {
   assert.equal(k1.done, k0.done + 1);
   assert.equal(k1.missedOrCanceled, k0.missedOrCanceled + 2);
   assert.equal(k1.scheduled, k0.scheduled - 3);
-  const r = store.createAppointment({ serviceId: 'pezinho', barberId: 'vini', dateKey: store.todayKey, time: '19:30', clientName: 'Encaixe', source: 'encaixe' });
+  const r = store.createAppointment({ serviceId: 'sobrancelha', barberId: 'vini', dateKey: store.todayKey, time: '19:30', clientName: 'Encaixe', source: 'encaixe' });
   assert.ok(r.ok);
   assert.equal(store.getKpis().scheduled, k1.scheduled + 1);
 });
@@ -117,7 +117,7 @@ test('histórico: só "atendido" conta; concluir atualiza o cliente', () => {
   const after = store2.getClients().find((c) => c.id === 'c_diego');
   assert.equal(after.visits, before.visits + 1);
   assert.equal(after.lastVisit, store2.todayKey);
-  assert.equal(after.lastService, 'Degradê');
+  assert.equal(after.lastService, 'Corte');
 });
 
 test('reconhecimento do cliente pelo WhatsApp (qualquer formato)', () => {
@@ -126,7 +126,7 @@ test('reconhecimento do cliente pelo WhatsApp (qualquer formato)', () => {
     const c = store.findClientByPhone(p);
     assert.ok(c, p);
     assert.equal(c.name, 'João Pereira');
-    assert.equal(c.lastService, 'Degradê');
+    assert.equal(c.lastService, 'Corte');
     assert.equal(c.lastBarber, 'Caio');
   }
   assert.equal(store.findClientByPhone('21900001111'), null);

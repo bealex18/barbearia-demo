@@ -6,7 +6,7 @@ Todas as fotos são de banco de imagem com licença livre para uso comercial, se
 |---|---|---|---|---|
 | `corte-lateral.webp` (600×800) | Tipos de cabelo: liso | Brian Silva | https://www.pexels.com/pt-br/foto/39559325/ | [Licença Pexels](https://www.pexels.com/pt-br/license/) |
 | `corte-cacheado.webp` (600×800) | Tipos de cabelo: cacheado | Clark Enzzo | https://www.pexels.com/pt-br/foto/27467943/ | [Licença Pexels](https://www.pexels.com/pt-br/license/) |
-| `corte-crespo.webp` (600×800) | Tipos de cabelo: crespo (recorte do cliente, sem o rosto do barbeiro) | Wallace Castro | https://www.pexels.com/pt-br/foto/26491836/ | [Licença Pexels](https://www.pexels.com/pt-br/license/) |
+| `corte-crespo.webp` (600×800) | Tipos de cabelo: crespo (recorte 3:4 de imagem enviada pelo dono do projeto) | Não informado | Imagem fornecida pelo dono do projeto | Confirme a licença de uso antes de publicar |
 | `barbeiro-caio.webp`, `barbeiro-marcao.webp`, `barbeiro-vini.webp` (600×740, fundo transparente) e `barbeiro-*-rosto.webp` (160×160) | Fotos do Caio, Marcão e Vini (Equipe) e o rosto de cada um (agendamento e painel) | Imagens enviadas pelo dono do projeto ("Barbeiro 2.png", "Barbeiro 3.png", "Barbeiro 1.png") | — | Uso autorizado pelo dono do projeto; confirme a origem antes de publicar |
 
 `favicon.svg` e `logo.svg` (espaço "Sua logo") foram feitos para este projeto. Troque `logo.svg` pela logo da barbearia.
