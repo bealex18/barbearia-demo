@@ -222,3 +222,18 @@ test('updateSettings: fidelidade começa desligada', () => {
   assert.equal(store.getSettings().loyaltyEnabled, false);
   assert.equal(store.updateSettings({ loyaltyEnabled: true }).loyaltyEnabled, true);
 });
+
+test('vários serviços no mesmo horário: duração somada e nome combinado', () => {
+  const store = mk();
+  const day = addDays(store.todayKey, 2);
+  const r = store.createAppointment({ serviceIds: ['barba', 'corte'], barberId: 'vini', dateKey: day, time: '15:00', clientName: 'Combo', phone: '21966665555' });
+  assert.ok(r.ok);
+  assert.deepEqual(r.appointment.serviceIds, ['corte', 'barba']); // ordem da configuração
+  assert.equal(r.appointment.serviceId, 'corte');
+  assert.equal(r.appointment.duration, 55);
+  // 55 min a partir das 15:00 ocupa 15:00 e 15:30
+  const slots = store.getAvailableSlots({ dateKey: day, serviceIds: ['sobrancelha'], barberId: 'vini' }).map((s) => s.time);
+  assert.ok(!slots.includes('15:00') && !slots.includes('15:30'));
+  assert.ok(slots.includes('16:00'));
+  assert.equal(store.createAppointment({ serviceIds: [], barberId: 'vini', dateKey: day, time: '17:00', clientName: 'Nada' }).reason, 'servico');
+});

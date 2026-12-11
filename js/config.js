@@ -57,7 +57,7 @@ export const CONFIG = Object.freeze({
   },
 
   demo: {
-    schemaVersion: 3, // suba ao mudar serviços ou o formato salvo: força o cenário novo
+    schemaVersion: 4, // suba ao mudar serviços ou o formato salvo: força o cenário novo
     virtualTime: '09:30', // "agora" simulado sobre o dia da demo
     horizonDays: 7, // dias abertos mostrados à frente (contando hoje)
     absentDays: 30, // mais que isso sem vir = cliente sumido
@@ -80,6 +80,28 @@ export const STATUSES = Object.freeze(['marcado', 'atendido', 'cancelado', 'falt
 
 export function getService(id, config = CONFIG) {
   return config.services.find((s) => s.id === id) || null;
+}
+
+// Vários serviços no mesmo horário (ex.: Corte + Barba): nomes na ordem da
+// configuração e duração somada. null se nenhum serviço válido.
+export function serviceCombo(ids, config = CONFIG) {
+  const wanted = new Set(Array.isArray(ids) ? ids : [ids]);
+  const services = config.services.filter((s) => wanted.has(s.id));
+  if (!services.length) return null;
+  return {
+    ids: services.map((s) => s.id),
+    name: services.map((s) => s.name).join(' + '),
+    duration: services.reduce((sum, s) => sum + s.duration, 0),
+  };
+}
+
+// Serviços de um agendamento (agendamentos antigos só têm serviceId).
+export function appointmentServiceIds(a) {
+  return Array.isArray(a?.serviceIds) && a.serviceIds.length ? a.serviceIds : [a?.serviceId];
+}
+
+export function appointmentServiceName(a, config = CONFIG) {
+  return serviceCombo(appointmentServiceIds(a), config)?.name ?? '';
 }
 
 export function getBarber(id, config = CONFIG) {

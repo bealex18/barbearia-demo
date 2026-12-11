@@ -1,7 +1,7 @@
 // Painel do barbeiro (/painel/): PIN, KPIs, agenda, clientes sumidos
 // e configurações. Tudo lido e escrito via DataStore.
 
-import { CONFIG, getService, getBarber } from './config.js';
+import { CONFIG, getBarber, appointmentServiceName } from './config.js';
 import { LocalDataStore } from './store.js';
 import { resolveBranding, withBranding } from './branding.js';
 import { checkInterval, gridTimes } from './availability.js';
@@ -220,7 +220,7 @@ function renderAgenda() {
 }
 
 function apptCell(a) {
-  const service = getService(a.serviceId);
+  const service = { name: appointmentServiceName(a) };
   const isNew = a.isNew && a.status === 'marcado';
   const tags = [];
   if (isNew) tags.push(h('span', { class: 'tag tag--red', text: 'Novo' }));
@@ -248,7 +248,7 @@ function closedLine(a) {
 function openDetail(id) {
   const a = store.getAppointment(id);
   if (!a) return;
-  const service = getService(a.serviceId);
+  const service = { name: appointmentServiceName(a) };
   const client = store.getClients().find((c) => c.id === a.clientId);
   const closed = a.status === 'cancelado' || a.status === 'faltou';
 
@@ -261,7 +261,7 @@ function openDetail(id) {
   if (a.source === 'encaixe') tags.push(h('span', { class: 'tag', text: 'Encaixe' }));
 
   const rows = [
-    ['Serviço', `${service?.name ?? a.serviceId} (${a.duration} min)`],
+    ['Serviço', `${service.name || a.serviceId} (${a.duration} min)`],
     ['WhatsApp', a.phone ? formatPhone(a.phone) : 'Não informado'],
     ['Histórico', client?.visits ? `${client.visits} ${client.visits === 1 ? 'corte' : 'cortes'} · último: ${client.lastService} com ${client.lastBarber}` : 'Primeira vez'],
   ];

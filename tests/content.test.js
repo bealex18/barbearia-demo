@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CONFIG } from '../js/config.js';
+import { CONFIG, serviceCombo, appointmentServiceName } from '../js/config.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -119,4 +119,11 @@ test('agendamento: WhatsApp obrigatório no passo 1 e aviso ao barbeiro ao confi
   assert.match(site, /window\.open\(notifyUrl\(r\.appointment\)/);
   for (const b of CONFIG.barbers) assert.equal(typeof b.whatsapp, 'string', b.id);
   assert.match(read('index.html'), /Modelos de corte/);
+});
+
+test('serviceCombo soma durações e junta nomes; agendamento antigo (só serviceId) segue funcionando', () => {
+  assert.deepEqual(serviceCombo(['sobrancelha', 'corte']), { ids: ['corte', 'sobrancelha'], name: 'Corte + Sobrancelha', duration: 40 });
+  assert.equal(serviceCombo([]), null);
+  assert.equal(appointmentServiceName({ serviceId: 'barba' }), 'Barba');
+  assert.equal(appointmentServiceName({ serviceId: 'corte', serviceIds: ['corte', 'barba'] }), 'Corte + Barba');
 });
